@@ -311,7 +311,7 @@ def get_logs(username: str = None):
     else:
         cursor.execute("""
             SELECT id, timestamp, model_used, sepal_length, sepal_width, petal_length, petal_width, prediction, confidence, is_anomaly
-            FROM predictions ORDER BY id DESC LIMIT 100
+            FROM predictions WHERE username = 'guest' ORDER BY id DESC LIMIT 100
         """)
     rows = cursor.fetchall()
     conn.close()
@@ -328,7 +328,7 @@ def get_stats(username: str = None):
     if username and username != "guest":
         cursor.execute("SELECT prediction, confidence, is_anomaly FROM predictions WHERE username = ?", (username,))
     else:
-        cursor.execute("SELECT prediction, confidence, is_anomaly FROM predictions")
+        cursor.execute("SELECT prediction, confidence, is_anomaly FROM predictions WHERE username = 'guest'")
     rows = cursor.fetchall()
     conn.close()
     if not rows:
@@ -356,7 +356,7 @@ def export_data(format_type: str, username: str = None):
     if username and username != "guest":
         cursor.execute("SELECT * FROM predictions WHERE username = ?", (username,))
     else:
-        cursor.execute("SELECT * FROM predictions")
+        cursor.execute("SELECT * FROM predictions WHERE username = 'guest'")
     rows = cursor.fetchall()
     conn.close()
     if format_type == "json":
@@ -772,11 +772,10 @@ def get_dashboard():
   let speciesChart = null;
 
   window.addEventListener('DOMContentLoaded', () => {
-    if (localStorage.getItem('iris_user')) {
-      currentUser = localStorage.getItem('iris_user');
-      document.getElementById('authModal').classList.add('hidden');
-      document.getElementById('userGreeting').innerText = currentUser;
-    }
+    // Guest Mode: cho phép sử dụng dự đoán/phân tích ngay, không ép đăng nhập.
+    currentUser = localStorage.getItem('iris_user') || 'guest';
+    document.getElementById('authModal').classList.add('hidden');
+    document.getElementById('userGreeting').innerText = currentUser === 'guest' ? 'Khách' : currentUser;
   });
 
   function toggleAuthMode() {
