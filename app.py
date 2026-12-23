@@ -311,7 +311,7 @@ def get_logs(username: str = None):
     else:
         cursor.execute("""
             SELECT id, timestamp, model_used, sepal_length, sepal_width, petal_length, petal_width, prediction, confidence, is_anomaly
-            FROM predictions ORDER BY id DESC LIMIT 100
+            FROM predictions WHERE username = 'guest' ORDER BY id DESC LIMIT 100
         """)
     rows = cursor.fetchall()
     conn.close()
